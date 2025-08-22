@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spinning Cube</title>
+  <style>
+    :root {
+      --size: min(60vmin, 480px);
+      --half: calc(var(--size) / 2);
+      --duration: 6s; /* spin speed */
+      --bg: radial-gradient(1200px 600px at 50% -10%, #0ea5e9 0%, #111827 60%, #0b1020 100%);
+      --edge: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    .wrap { display: grid; gap: 1rem; place-items: center; }
+    .title { font-weight: 700; letter-spacing: 0.5px; text-align: center; }
+
+    .scene {
+      width: var(--size);
+      height: var(--size);
+      perspective: 900px;
+      perspective-origin: 50% 50%;
+      position: relative;
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,.35));
+    }
+
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      transform-style: preserve-3d;
+      animation: spin var(--duration) linear infinite;
+    }
+
+    /* Pause on hover for fun */
+    .scene:hover .cube { animation-play-state: paused; }
+
+    /* When paused via the button */
+    .cube.paused { animation-play-state: paused; }
+
+    .face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.15);
+      display: grid;
+      place-items: center;
+      font-size: clamp(16px, 2.2vmin, 22px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Pretty gradients for each face */
+    .front  { background: linear-gradient(135deg, #60a5fa, #1d4ed8); }
+    .back   { background: linear-gradient(135deg, #fb7185, #be123c); }
+    .right  { background: linear-gradient(135deg, #34d399, #065f46); }
+    .left   { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .top    { background: linear-gradient(135deg, #a78bfa, #6d28d9); }
+    .bottom { background: linear-gradient(135deg, #22d3ee, #0e7490); }
+
+    /* 3D placement */
+    .front  { transform: translateZ(var(--half)); }
+    .back   { transform: rotateY(180deg) translateZ(var(--half)); }
+    .right  { transform: rotateY( 90deg) translateZ(var(--half)); }
+    .left   { transform: rotateY(-90deg) translateZ(var(--half)); }
+    .top    { transform: rotateX( 90deg) translateZ(var(--half)); }
+    .bottom { transform: rotateX(-90deg) translateZ(var(--half)); }
+
+    /* A faint glowing cube edge */
+    .cube::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--edge) * -1);
+      border-radius: 26px;
+      background: conic-gradient(from 180deg, #7dd3fc, #c4b5fd, #93c5fd, #a7f3d0, #7dd3fc);
+      filter: blur(22px) opacity(.35);
+      transform: translateZ(calc(var(--half) * -1));
+      pointer-events: none;
+    }
+
+    @keyframes spin {
+      0%   { transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(-20deg) rotateY(360deg) rotateZ(360deg); }
+    }
+
+    .controls {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(0,0,0,.25);
+      padding: .75rem 1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .btn, .range {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn {
+      appearance: none; border: none; cursor: pointer; color: #0b1020;
+      background: #e5e7eb; padding: .6rem .9rem; border-radius: 999px; font-weight: 700;
+    }
+    .btn[aria-pressed="true"] { background: #93c5fd; }
+    .label { opacity: .8; font-size: .9rem; }
+    .range { width: 200px; }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .cube { animation: none; }
+      .label[data-id="speed"] { display: none; }
+      .range { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="region" aria-label="Spinning Cube Demo">
+    <h1 class="title">Spinning Cube</h1>
+
+    <div class="scene" aria-hidden="true">
+      <div class="cube" id="cube">
+        <div class="face front">Front</div>
+        <div class="face back">Back</div>
+        <div class="face right">Right</div>
+        <div class="face left">Left</div>
+        <div class="face top">Top</div>
+        <div class="face bottom">Bottom</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="toggle" aria-pressed="false" aria-label="Pause or play rotation">Pause</button>
+      <span class="label" data-id="speed">Speed</span>
+      <input class="range" id="speed" type="range" min="2" max="16" step="0.5" value="6" aria-label="Spin speed in seconds (lower is faster)" />
+    </div>
+
+    <p style="opacity:.7; max-width: 60ch; text-align:center; margin:0 .5rem;">
+      Tip: Hover over the cube to pause, click the button to toggle play/pause, or press the spacebar.
+    </p>
+  </div>
+
+  <script>
+    const cube = document.getElementById('cube');
+    const toggle = document.getElementById('toggle');
+    const speed = document.getElementById('speed');
+
+    // Toggle pause/play
+    function updateButton() {
+      const paused = cube.classList.contains('paused');
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      toggle.textContent = paused ? 'Play' : 'Pause';
+    }
+
+    toggle.addEventListener('click', () => {
+      cube.classList.toggle('paused');
+      updateButton();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        cube.classList.toggle('paused');
+        updateButton();
+      }
+    });
+
+    // Speed control: adjusts CSS variable (seconds per rotation)
+    const setSpeed = (s) => {
+      document.documentElement.style.setProperty('--duration', s + 's');
+    };
+    speed.addEventListener('input', (e) => setSpeed(e.target.value));
+    setSpeed(speed.value);
+
+    // Initial button state
+    updateButton();
+  </script>
+</body>
+</html>
